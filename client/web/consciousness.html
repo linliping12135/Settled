@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>决策意识流</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .consciousness-container {
+            position: relative;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .thought-bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 300px;
+            animation: float 6s ease-in-out infinite;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .thought-bubble:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .thought-bubble::before {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 0;
+            border: 15px solid transparent;
+            border-top-color: rgba(255, 255, 255, 0.95);
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-10px) rotate(1deg); }
+            50% { transform: translateY(-5px) rotate(-1deg); }
+            75% { transform: translateY(-15px) rotate(0.5deg); }
+        }
+        
+        .main-thought {
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #ff6b6b, #ffa500);
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            z-index: 10;
+        }
+        
+        .decision-thought {
+            top: 200px;
+            left: 10%;
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            color: white;
+            animation-delay: -2s;
+        }
+        
+        .option-thought {
+            top: 300px;
+            right: 10%;
+            background: linear-gradient(135deg, #a8edea, #fed6e3);
+            color: #333;
+            animation-delay: -4s;
+        }
+        
+        .ai-thought {
+            top: 400px;
+            left: 30%;
+            background: linear-gradient(135deg, #d299c2, #fef9d7);
+            color: #333;
+            animation-delay: -1s;
+        }
+        
+        .memory-thought {
+            top: 500px;
+            right: 20%;
+            background: linear-gradient(135deg, #89f7fe, #66a6ff);
+            color: white;
+            animation-delay: -3s;
+        }
+        
+        .floating-input {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 50px;
+            padding: 15px 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: none;
+            outline: none;
+            font-size: 16px;
+            width: 80%;
+            max-width: 500px;
+            text-align: center;
+            z-index: 100;
+        }
+        
+        .floating-input::placeholder {
+            color: #999;
+            font-style: italic;
+        }
+        
+        .connection-line {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.3), transparent);
+            z-index: 1;
+        }
+        
+        .pulse-dot {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #ff6b6b;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .decision-flow {
+            position: absolute;
+            top: 100px;
+            left: 20px;
+            right: 20px;
+            height: 2px;
+            background: linear-gradient(90deg, 
+                rgba(255, 107, 107, 0.3) 0%,
+                rgba(255, 165, 0, 0.3) 25%,
+                rgba(78, 205, 196, 0.3) 50%,
+                rgba(168, 237, 234, 0.3) 75%,
+                rgba(137, 247, 254, 0.3) 100%);
+            border-radius: 1px;
+            animation: flow 8s linear infinite;
+        }
+        
+        @keyframes flow {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+        
+        .mood-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff9a9e, #fecfef);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+        
+        .mood-indicator:hover {
+            transform: scale(1.1);
+        }
+        
+        .thought-content {
+            font-size: 14px;
+            line-height: 1.4;
+            margin-bottom: 10px;
+        }
+        
+        .thought-time {
+            font-size: 12px;
+            opacity: 0.7;
+            text-align: right;
+        }
+        
+        .decision-options {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .option-item {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            padding: 15px 20px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            text-align: left;
+        }
+        
+        .option-item:hover {
+            transform: translateX(10px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .close-options {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .ai-suggestion {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            max-width: 400px;
+            text-align: center;
+            display: none;
+            z-index: 100;
+        }
+        
+        .suggestion-text {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        
+        .confidence-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4ecdc4, #44a08d);
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="consciousness-container">
+        <!-- 心情指示器 -->
+        <div class="mood-indicator" onclick="changeMood()">😊</div>
+        
+        <!-- 决策流 -->
+        <div class="decision-flow"></div>
+        
+        <!-- 主要思维泡泡 -->
+        <div class="thought-bubble main-thought" onclick="startNewDecision()">
+            <div class="thought-content">我在想什么？</div>
+            <div class="thought-time">现在</div>
+        </div>
+        
+        <!-- 决策相关思维 -->
+        <div class="thought-bubble decision-thought" onclick="showDecisionHistory()">
+            <div class="thought-content">需要做决定的事情...</div>
+            <div class="thought-time">最近</div>
+        </div>
+        
+        <!-- 选项思维 -->
+        <div class="thought-bubble option-thought" onclick="showOptions()">
+            <div class="thought-content">有哪些选择？</div>
+            <div class="thought-time">思考中</div>
+        </div>
+        
+        <!-- AI建议思维 -->
+        <div class="thought-bubble ai-thought" onclick="getAISuggestion()">
+            <div class="thought-content">AI能帮我分析吗？</div>
+            <div class="thought-time">智能</div>
+        </div>
+        
+        <!-- 记忆思维 -->
+        <div class="thought-bubble memory-thought" onclick="showMemories()">
+            <div class="thought-content">过去的经验...</div>
+            <div class="thought-time">回忆</div>
+        </div>
+        
+        <!-- 脉冲点 -->
+        <div class="pulse-dot" style="top: 80px; left: 60%;"></div>
+        <div class="pulse-dot" style="top: 250px; left: 20%; animation-delay: -1s;"></div>
+        <div class="pulse-dot" style="top: 350px; left: 80%; animation-delay: -2s;"></div>
+        
+        <!-- 浮动输入框 -->
+        <input type="text" class="floating-input" placeholder="告诉我你在想什么..." id="thoughtInput" onkeypress="handleInput(event)">
+        
+        <!-- 决策选项模态框 -->
+        <div class="decision-options" id="decisionOptions">
+            <button class="close-options" onclick="closeOptions()">×</button>
+            <h3 style="margin-bottom: 20px; color: #333;">选择你的决策类型</h3>
+            <button class="option-item" onclick="createQuickDecision()">快速决策</button>
+            <button class="option-item" onclick="createComplexDecision()">复杂决策</button>
+            <button class="option-item" onclick="showDecisionHistory()">查看历史</button>
+            <button class="option-item" onclick="getAISuggestion()">AI建议</button>
+        </div>
+        
+        <!-- AI建议显示 -->
+        <div class="ai-suggestion" id="aiSuggestion">
+            <div class="suggestion-text" id="suggestionText"></div>
+            <div class="confidence-bar">
+                <div class="confidence-fill" id="confidenceFill"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        let currentMood = '😊';
+        let currentUser = null;
+        let authToken = null;
+        
+        // 心情变化
+        const moods = ['😊', '😔', '🤔', '😤', '😌', '😰', '😍', '😴'];
+        let moodIndex = 0;
+        
+        function changeMood() {
+            moodIndex = (moodIndex + 1) % moods.length;
+            currentMood = moods[moodIndex];
+            document.querySelector('.mood-indicator').textContent = currentMood;
+            
+            // 根据心情调整背景
+            const body = document.body;
+            const gradients = [
+                'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+                'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+                'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
+                'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+                'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)',
+                'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)',
+                'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)'
+            ];
+            body.style.background = gradients[moodIndex];
+        }
+        
+        // 处理输入
+        function handleInput(event) {
+            if (event.key === 'Enter') {
+                const input = document.getElementById('thoughtInput');
+                const thought = input.value.trim();
+                
+                if (thought) {
+                    processThought(thought);
+                    input.value = '';
+                }
+            }
+        }
+        
+        // 处理思维
+        function processThought(thought) {
+            // 创建新的思维泡泡
+            createThoughtBubble(thought);
+            
+            // 分析思维内容
+            if (thought.includes('决定') || thought.includes('选择') || thought.includes('应该')) {
+                showOptions();
+            } else if (thought.includes('建议') || thought.includes('帮助') || thought.includes('分析')) {
+                getAISuggestion();
+            } else if (thought.includes('历史') || thought.includes('过去') || thought.includes('记录')) {
+                showDecisionHistory();
+            }
+        }
+        
+        // 创建思维泡泡
+        function createThoughtBubble(text) {
+            const container = document.querySelector('.consciousness-container');
+            const bubble = document.createElement('div');
+            bubble.className = 'thought-bubble';
+            bubble.style.top = Math.random() * 400 + 100 + 'px';
+            bubble.style.left = Math.random() * 60 + 20 + '%';
+            bubble.style.background = `linear-gradient(135deg, 
+                hsl(${Math.random() * 360}, 70%, 80%), 
+                hsl(${Math.random() * 360}, 70%, 60%))`;
+            bubble.innerHTML = `
+                <div class="thought-content">${text}</div>
+                <div class="thought-time">刚刚</div>
+            `;
+            
+            container.appendChild(bubble);
+            
+            // 3秒后淡出
+            setTimeout(() => {
+                bubble.style.opacity = '0';
+                bubble.style.transform = 'scale(0.8)';
+                setTimeout(() => bubble.remove(), 300);
+            }, 3000);
+        }
+        
+        // 开始新决策
+        function startNewDecision() {
+            showOptions();
+        }
+        
+        // 显示选项
+        function showOptions() {
+            document.getElementById('decisionOptions').style.display = 'block';
+        }
+        
+        // 关闭选项
+        function closeOptions() {
+            document.getElementById('decisionOptions').style.display = 'none';
+        }
+        
+        // 创建快速决策
+        function createQuickDecision() {
+            closeOptions();
+            const question = prompt('你想决定什么？');
+            if (question) {
+                const option1 = prompt('第一个选项：');
+                const option2 = prompt('第二个选项：');
+                if (option1 && option2) {
+                    getQuickSuggestion(question, [option1, option2]);
+                }
+            }
+        }
+        
+        // 创建复杂决策
+        function createComplexDecision() {
+            closeOptions();
+            alert('复杂决策功能开发中...');
+        }
+        
+        // 获取快速建议
+        async function getQuickSuggestion(question, options) {
+            try {
+                const response = await fetch(`${API_BASE}/ai/quick-suggest`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({
+                        question,
+                        category: '其他',
+                        options
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showAISuggestion(data);
+                } else {
+                    // 模拟AI建议
+                    const randomOption = Math.floor(Math.random() * options.length);
+                    const suggestions = [
+                        `我建议选择"${options[randomOption]}"，这似乎更符合你的直觉。`,
+                        `基于你的心情${currentMood}，我觉得"${options[randomOption]}"更适合。`,
+                        `从理性分析，"${options[randomOption]}"可能是更好的选择。`
+                    ];
+                    const mockSuggestion = {
+                        suggestion: {
+                            recommendedOption: randomOption + 1,
+                            reasoning: suggestions[Math.floor(Math.random() * suggestions.length)]
+                        },
+                        confidence: 0.7 + Math.random() * 0.3
+                    };
+                    showAISuggestion(mockSuggestion);
+                }
+            } catch (error) {
+                // 模拟AI建议
+                const randomOption = Math.floor(Math.random() * options.length);
+                const mockSuggestion = {
+                    suggestion: {
+                        recommendedOption: randomOption + 1,
+                        reasoning: `基于你的当前状态，我建议选择"${options[randomOption]}"。`
+                    },
+                    confidence: 0.8
+                };
+                showAISuggestion(mockSuggestion);
+            }
+        }
+        
+        // 显示AI建议
+        function showAISuggestion(data) {
+            const suggestion = data.suggestion;
+            const confidence = data.confidence;
+            
+            document.getElementById('suggestionText').textContent = suggestion.reasoning;
+            document.getElementById('confidenceFill').style.width = (confidence * 100) + '%';
+            document.getElementById('aiSuggestion').style.display = 'block';
+            
+            // 5秒后自动隐藏
+            setTimeout(() => {
+                document.getElementById('aiSuggestion').style.display = 'none';
+            }, 5000);
+        }
+        
+        // 获取AI建议
+        function getAISuggestion() {
+            const question = prompt('你想让AI帮你分析什么？');
+            if (question) {
+                getQuickSuggestion(question, ['选项A', '选项B']);
+            }
+        }
+        
+        // 显示决策历史
+        function showDecisionHistory() {
+            alert('决策历史功能开发中...');
+        }
+        
+        // 显示选项
+        function showOptions() {
+            alert('选项功能开发中...');
+        }
+        
+        // 显示记忆
+        function showMemories() {
+            alert('记忆功能开发中...');
+        }
+        
+        // 页面加载时的动画
+        window.addEventListener('load', () => {
+            const bubbles = document.querySelectorAll('.thought-bubble');
+            bubbles.forEach((bubble, index) => {
+                bubble.style.opacity = '0';
+                bubble.style.transform = 'scale(0.5)';
+                setTimeout(() => {
+                    bubble.style.transition = 'all 0.5s ease';
+                    bubble.style.opacity = '1';
+                    bubble.style.transform = 'scale(1)';
+                }, index * 200);
+            });
+        });
+        
+        // 定期创建随机思维泡泡
+        setInterval(() => {
+            const randomThoughts = [
+                '今天天气不错...',
+                '我应该...',
+                '也许可以...',
+                '如果...',
+                '但是...',
+                '不过...',
+                '或者...',
+                '其实...'
+            ];
+            const randomThought = randomThoughts[Math.floor(Math.random() * randomThoughts.length)];
+            createThoughtBubble(randomThought);
+        }, 10000);
+    </script>
+</body>
+</html>

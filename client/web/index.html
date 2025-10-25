@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>决策助手</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+        }
+        .header {
+            background: #6200ee;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .content {
+            padding: 20px;
+        }
+        .button {
+            background: #6200ee;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            margin: 8px 0;
+        }
+        .button:hover {
+            background: #5a00d4;
+        }
+        .input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin: 8px 0;
+            box-sizing: border-box;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin: 12px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>决策助手</h1>
+            <p>帮助您做出更好的决策</p>
+        </div>
+        
+        <div class="content">
+            <!-- 登录界面 -->
+            <div id="loginScreen">
+                <h2>登录</h2>
+                <input type="email" class="input" placeholder="邮箱" id="email">
+                <input type="password" class="input" placeholder="密码" id="password">
+                <button class="button" onclick="login()">登录</button>
+                <button class="button" onclick="showRegister()">注册新账号</button>
+            </div>
+            
+            <!-- 注册界面 -->
+            <div id="registerScreen" style="display: none;">
+                <h2>注册</h2>
+                <input type="text" class="input" placeholder="用户名" id="username">
+                <input type="email" class="input" placeholder="邮箱" id="regEmail">
+                <input type="password" class="input" placeholder="密码" id="regPassword">
+                <button class="button" onclick="register()">注册</button>
+                <button class="button" onclick="showLogin()">返回登录</button>
+            </div>
+            
+            <!-- 主界面 -->
+            <div id="mainScreen" style="display: none;">
+                <h2>欢迎，<span id="userName"></span>！</h2>
+                
+                <div class="card">
+                    <h3>快速决策</h3>
+                    <input type="text" class="input" placeholder="决策问题" id="decisionQuestion">
+                    <input type="text" class="input" placeholder="选项1" id="option1">
+                    <input type="text" class="input" placeholder="选项2" id="option2">
+                    <button class="button" onclick="quickDecision()">获取建议</button>
+                </div>
+                
+                <div class="card">
+                    <h3>决策历史</h3>
+                    <div id="decisionsList">
+                        <p>暂无决策记录</p>
+                    </div>
+                </div>
+                
+                <button class="button" onclick="logout()">登出</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        let currentUser = null;
+        let authToken = null;
+
+        // 显示登录界面
+        function showLogin() {
+            document.getElementById('loginScreen').style.display = 'block';
+            document.getElementById('registerScreen').style.display = 'none';
+            document.getElementById('mainScreen').style.display = 'none';
+        }
+
+        // 显示注册界面
+        function showRegister() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('registerScreen').style.display = 'block';
+            document.getElementById('mainScreen').style.display = 'none';
+        }
+
+        // 显示主界面
+        function showMain() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('registerScreen').style.display = 'none';
+            document.getElementById('mainScreen').style.display = 'block';
+        }
+
+        // 登录
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    currentUser = data.user;
+                    authToken = data.token;
+                    document.getElementById('userName').textContent = currentUser.username;
+                    showMain();
+                    loadDecisions();
+                } else {
+                    alert('登录失败：' + data.message);
+                }
+            } catch (error) {
+                alert('登录失败：' + error.message);
+            }
+        }
+
+        // 注册
+        async function register() {
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    currentUser = data.user;
+                    authToken = data.token;
+                    document.getElementById('userName').textContent = currentUser.username;
+                    showMain();
+                } else {
+                    alert('注册失败：' + data.message);
+                }
+            } catch (error) {
+                alert('注册失败：' + error.message);
+            }
+        }
+
+        // 快速决策
+        async function quickDecision() {
+            const question = document.getElementById('decisionQuestion').value;
+            const option1 = document.getElementById('option1').value;
+            const option2 = document.getElementById('option2').value;
+            
+            if (!question || !option1 || !option2) {
+                alert('请填写完整信息');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/ai/quick-suggest`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({
+                        question,
+                        category: '其他',
+                        options: [option1, option2]
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const recommendedOption = data.suggestion.recommendedOption;
+                    const option = recommendedOption === 1 ? option1 : option2;
+                    alert(`AI建议：选择 "${option}"\n理由：${data.suggestion.reasoning}\n置信度：${Math.round(data.confidence * 100)}%`);
+                } else {
+                    alert('获取建议失败：' + data.message);
+                }
+            } catch (error) {
+                alert('获取建议失败：' + error.message);
+            }
+        }
+
+        // 加载决策历史
+        async function loadDecisions() {
+            try {
+                const response = await fetch(`${API_BASE}/decisions`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const decisionsList = document.getElementById('decisionsList');
+                    if (data.length === 0) {
+                        decisionsList.innerHTML = '<p>暂无决策记录</p>';
+                    } else {
+                        decisionsList.innerHTML = data.map(decision => `
+                            <div class="card">
+                                <h4>${decision.title}</h4>
+                                <p>状态：${decision.status === 'pending' ? '待决定' : '已决定'}</p>
+                                <p>创建时间：${new Date(decision.created_at).toLocaleDateString()}</p>
+                            </div>
+                        `).join('');
+                    }
+                }
+            } catch (error) {
+                console.error('加载决策失败：', error);
+            }
+        }
+
+        // 登出
+        function logout() {
+            currentUser = null;
+            authToken = null;
+            showLogin();
+        }
+
+        // 页面加载时显示登录界面
+        showLogin();
+    </script>
+</body>
+</html>
