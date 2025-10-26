@@ -22,6 +22,7 @@
             position: relative;
             min-height: 100vh;
             padding: 20px;
+            padding-bottom: 120px; /* 为底部输入框留出空间 */
         }
         
         .thought-bubble {
@@ -75,7 +76,7 @@
         }
         
         .decision-thought {
-            top: 200px;
+            top: 150px;
             left: 10%;
             background: linear-gradient(135deg, #4ecdc4, #44a08d);
             color: white;
@@ -83,7 +84,7 @@
         }
         
         .option-thought {
-            top: 300px;
+            top: 220px;
             right: 10%;
             background: linear-gradient(135deg, #a8edea, #fed6e3);
             color: #333;
@@ -91,7 +92,7 @@
         }
         
         .ai-thought {
-            top: 400px;
+            top: 280px;
             left: 30%;
             background: linear-gradient(135deg, #d299c2, #fef9d7);
             color: #333;
@@ -99,7 +100,7 @@
         }
         
         .memory-thought {
-            top: 500px;
+            top: 350px;
             right: 20%;
             background: linear-gradient(135deg, #89f7fe, #66a6ff);
             color: white;
@@ -123,6 +124,7 @@
             max-width: 500px;
             text-align: center;
             z-index: 100;
+            margin-bottom: 20px;
         }
         
         .floating-input::placeholder {
@@ -143,12 +145,22 @@
             height: 8px;
             background: #ff6b6b;
             border-radius: 50%;
-            animation: pulse 2s infinite;
+            animation: pulse 4s infinite;
+        }
+        
+        .pulse-dot-1 {
+            animation: pulse 4s infinite;
+        }
+        
+        .pulse-dot-2 {
+            animation: pulse 4s infinite 2s; /* 延迟2秒开始，实现交替效果 */
         }
         
         @keyframes pulse {
             0% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(1.5); opacity: 0.7; }
+            25% { transform: scale(1.5); opacity: 0.7; }
+            50% { transform: scale(1); opacity: 1; }
+            75% { transform: scale(0.8); opacity: 0.5; }
             100% { transform: scale(1); opacity: 1; }
         }
         
@@ -285,6 +297,134 @@
             background: linear-gradient(90deg, #4ecdc4, #44a08d);
             transition: width 0.5s ease;
         }
+        
+        /* 登录注册弹窗 */
+        .auth-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .auth-modal.active {
+            display: flex !important;
+        }
+        
+        .auth-content {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 400px;
+            width: 90%;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .auth-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: #f0f0f0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .auth-tab.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .auth-form {
+            display: none;
+        }
+        
+        .auth-form.active {
+            display: block;
+        }
+        
+        .auth-input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .auth-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .auth-button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .auth-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .auth-header {
+            margin-bottom: 20px;
+        }
+        
+        .auth-header h2 {
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .auth-header p {
+            color: #666;
+            font-size: 14px;
+        }
     </style>
 </head>
 <body>
@@ -325,10 +465,9 @@
             <div class="thought-time">回忆</div>
         </div>
         
-        <!-- 脉冲点 -->
-        <div class="pulse-dot" style="top: 80px; left: 60%;"></div>
-        <div class="pulse-dot" style="top: 250px; left: 20%; animation-delay: -1s;"></div>
-        <div class="pulse-dot" style="top: 350px; left: 80%; animation-delay: -2s;"></div>
+        <!-- 脉冲点 - 在输入框前后（暂时注释） -->
+        <!-- <div class="pulse-dot pulse-dot-1" style="bottom: 50px; left: 10%;"></div>
+        <div class="pulse-dot pulse-dot-2" style="bottom: 50px; right: 10%; animation-delay: -1s;"></div> -->
         
         <!-- 浮动输入框 -->
         <input type="text" class="floating-input" placeholder="告诉我你在想什么..." id="thoughtInput" onkeypress="handleInput(event)">
@@ -350,13 +489,372 @@
                 <div class="confidence-fill" id="confidenceFill"></div>
             </div>
         </div>
+        
+        <!-- 登录注册弹窗 -->
+        <div class="auth-modal" id="authModal">
+            <div class="auth-content">
+                <button class="close-modal" onclick="closeAuthModal()">×</button>
+                
+                <div class="auth-header">
+                    <h2 id="authTitle">欢迎回来</h2>
+                    <p id="authSubtitle">登录以继续使用决策助手</p>
+                </div>
+                
+                <div class="auth-tabs">
+                    <button class="auth-tab active" onclick="switchAuthTab('login')">登录</button>
+                    <button class="auth-tab" onclick="switchAuthTab('register')">注册</button>
+                </div>
+                
+                <!-- 登录表单 -->
+                <div class="auth-form active" id="loginForm">
+                    <input type="email" class="auth-input" id="loginEmail" placeholder="邮箱">
+                    <input type="password" class="auth-input" id="loginPassword" placeholder="密码">
+                    <button class="auth-button" onclick="handleLogin()">登录</button>
+                    <div style="text-align: center; margin-top: 12px;">
+                        <a href="#" onclick="switchToForgotPassword(); event.preventDefault();" 
+                           style="color: #667eea; text-decoration: none; font-size: 14px;">
+                            忘记密码？
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 注册表单 -->
+                <div class="auth-form" id="registerForm">
+                    <input type="text" class="auth-input" id="registerUsername" placeholder="用户名">
+                    <input type="email" class="auth-input" id="registerEmail" placeholder="邮箱">
+                    <input type="password" class="auth-input" id="registerPassword" placeholder="密码（至少6位）">
+                    <button class="auth-button" onclick="handleRegister()">注册</button>
+                </div>
+                
+                <!-- 忘记密码表单 -->
+                <div class="auth-form" id="forgotPasswordForm">
+                    <p style="margin-bottom: 16px; color: #666; font-size: 14px;">
+                        输入你的邮箱，我们会发送重置密码链接给你
+                    </p>
+                    <input type="email" class="auth-input" id="forgotPasswordEmail" placeholder="邮箱">
+                    <button class="auth-button" onclick="handleForgotPassword()">发送重置链接</button>
+                    <div style="text-align: center; margin-top: 12px;">
+                        <a href="#" onclick="switchAuthTab('login'); event.preventDefault();" 
+                           style="color: #667eea; text-decoration: none; font-size: 14px;">
+                            返回登录
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 重置密码表单 -->
+                <div class="auth-form" id="resetPasswordForm">
+                    <p style="margin-bottom: 16px; color: #666; font-size: 14px;">
+                        请输入新密码
+                    </p>
+                    <input type="hidden" id="resetToken">
+                    <input type="password" class="auth-input" id="newPassword" placeholder="新密码（至少6位）">
+                    <input type="password" class="auth-input" id="confirmPassword" placeholder="确认新密码">
+                    <button class="auth-button" onclick="handleResetPassword()">重置密码</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script>
         const API_BASE = 'http://localhost:5000/api';
         let currentMood = '😊';
         let currentUser = null;
-        let authToken = null;
+        let authToken = localStorage.getItem('authToken') || null;
+        
+        // 从localStorage恢复用户信息
+        const savedUser = localStorage.getItem('currentUser');
+        if (savedUser && authToken) {
+            try {
+                currentUser = JSON.parse(savedUser);
+            } catch (e) {
+                console.error('无法解析用户信息', e);
+            }
+        }
+        
+        // 页面加载完成后初始化
+        window.addEventListener('load', () => {
+            // 确保主界面默认显示
+            document.querySelector('.consciousness-container').style.display = 'block';
+            
+            // 如果已登录，显示主界面
+            if (authToken && currentUser) {
+                const userNameEl = document.getElementById('userName');
+                if (userNameEl) {
+                    userNameEl.textContent = currentUser.username;
+                }
+                // 隐藏登录弹窗
+                document.getElementById('authModal').classList.remove('active');
+            } else {
+                // 如果未登录，显示登录弹窗
+                document.getElementById('authModal').classList.add('active');
+            }
+            
+            // 思维泡泡动画
+            const bubbles = document.querySelectorAll('.thought-bubble');
+            bubbles.forEach((bubble, index) => {
+                bubble.style.opacity = '0';
+                bubble.style.transform = 'scale(0.5)';
+                setTimeout(() => {
+                    bubble.style.transition = 'all 0.5s ease';
+                    bubble.style.opacity = '1';
+                    bubble.style.transform = 'scale(1)';
+                }, index * 200);
+            });
+        });
+        
+        // 保存认证信息
+        function saveAuth(user, token) {
+            currentUser = user;
+            authToken = token;
+            localStorage.setItem('authToken', token);
+            localStorage.setItem('currentUser', JSON.stringify(user));
+        }
+        
+        // 清除认证信息
+        function clearAuth() {
+            currentUser = null;
+            authToken = null;
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('currentUser');
+        }
+        
+        // 显示主界面
+        function showMain() {
+            document.getElementById('authModal').classList.remove('active');
+            document.querySelector('.consciousness-container').style.display = 'block';
+        }
+        
+        // 加载决策数据
+        function loadDecisions() {
+            // TODO: 从后端加载用户的决策数据
+            console.log('加载决策数据...');
+        }
+        
+        // 显示/隐藏登录弹窗
+        function showAuthModal() {
+            document.getElementById('authModal').classList.add('active');
+            document.querySelector('.consciousness-container').style.display = 'none';
+        }
+        
+        function closeAuthModal() {
+            document.getElementById('authModal').classList.remove('active');
+        }
+        
+        // 切换登录/注册标签
+        function switchAuthTab(tab) {
+            const tabs = document.querySelectorAll('.auth-tab');
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const forgotPasswordForm = document.getElementById('forgotPasswordForm');
+            const resetPasswordForm = document.getElementById('resetPasswordForm');
+            const authTitle = document.getElementById('authTitle');
+            const authSubtitle = document.getElementById('authSubtitle');
+            
+            // 隐藏所有表单
+            loginForm.classList.remove('active');
+            registerForm.classList.remove('active');
+            forgotPasswordForm.classList.remove('active');
+            resetPasswordForm.classList.remove('active');
+            
+            tabs.forEach(t => t.classList.remove('active'));
+            
+            if (tab === 'login') {
+                document.querySelectorAll('.auth-tab')[0].classList.add('active');
+                loginForm.classList.add('active');
+                authTitle.textContent = '欢迎回来';
+                authSubtitle.textContent = '登录以继续使用决策助手';
+            } else if (tab === 'register') {
+                document.querySelectorAll('.auth-tab')[1].classList.add('active');
+                registerForm.classList.add('active');
+                authTitle.textContent = '创建账号';
+                authSubtitle.textContent = '开始您的决策之旅';
+            }
+        }
+        
+        // 切换到忘记密码
+        function switchToForgotPassword() {
+            document.getElementById('loginForm').classList.remove('active');
+            document.getElementById('registerForm').classList.remove('active');
+            document.getElementById('forgotPasswordForm').classList.add('active');
+            document.getElementById('resetPasswordForm').classList.remove('active');
+            document.getElementById('authTitle').textContent = '忘记密码';
+            document.getElementById('authSubtitle').textContent = '输入邮箱以获取重置链接';
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+        }
+        
+        // 处理登录
+        async function handleLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!email || !password) {
+                alert('请填写邮箱和密码');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    saveAuth(data.user, data.token);
+                    const userNameEl = document.getElementById('userName');
+                    if (userNameEl) {
+                        userNameEl.textContent = currentUser.username;
+                    }
+                    closeAuthModal();
+                    showMain();
+                    loadDecisions();
+                    alert('登录成功！');
+                } else {
+                    alert('登录失败：' + data.message);
+                }
+            } catch (error) {
+                alert('登录失败：' + error.message);
+                console.error('登录错误：', error);
+            }
+        }
+        
+        // 处理注册
+        async function handleRegister() {
+            const username = document.getElementById('registerUsername').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            
+            if (!username || !email || !password) {
+                alert('请填写完整信息');
+                return;
+            }
+            
+            if (password.length < 6) {
+                alert('密码至少需要6个字符');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    saveAuth(data.user, data.token);
+                    const userNameEl = document.getElementById('userName');
+                    if (userNameEl) {
+                        userNameEl.textContent = currentUser.username;
+                    }
+                    closeAuthModal();
+                    showMain();
+                    alert('注册成功！');
+                } else {
+                    alert('注册失败：' + data.message);
+                }
+            } catch (error) {
+                alert('注册失败：' + error.message);
+                console.error('注册错误：', error);
+            }
+        }
+        
+        // 处理忘记密码
+        async function handleForgotPassword() {
+            const email = document.getElementById('forgotPasswordEmail').value;
+            
+            if (!email) {
+                alert('请输入邮箱');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/forgot-password`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    if (data.resetToken) {
+                        // MVP版本：直接使用返回的token
+                        // 实际应该：发送邮件，用户通过邮件链接跳转
+                        alert(`重置链接已生成（MVP版本直接显示）：\n\n${data.resetToken}\n\n请复制此token用于重置密码`);
+                        
+                        // 显示重置密码表单
+                        document.getElementById('forgotPasswordForm').classList.remove('active');
+                        document.getElementById('resetPasswordForm').classList.add('active');
+                        document.getElementById('resetToken').value = data.resetToken;
+                        document.getElementById('authTitle').textContent = '重置密码';
+                        document.getElementById('authSubtitle').textContent = '请输入新密码';
+                    } else {
+                        alert(data.message);
+                    }
+                } else {
+                    alert('请求失败：' + data.message);
+                }
+            } catch (error) {
+                alert('请求失败：请确保后端服务已启动');
+                console.error('忘记密码错误：', error);
+            }
+        }
+        
+        // 处理重置密码
+        async function handleResetPassword() {
+            const resetToken = document.getElementById('resetToken').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (!newPassword || !confirmPassword) {
+                alert('请填写新密码和确认密码');
+                return;
+            }
+            
+            if (newPassword.length < 6) {
+                alert('密码至少需要6个字符');
+                return;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                alert('两次输入的密码不一致');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/reset-password`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ resetToken, newPassword })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert('密码重置成功！请登录');
+                    switchAuthTab('login');
+                    document.getElementById('resetPasswordForm').classList.remove('active');
+                } else {
+                    alert('重置失败：' + data.message);
+                }
+            } catch (error) {
+                alert('重置失败：请确保后端服务已启动');
+                console.error('重置密码错误：', error);
+            }
+        }
         
         // 心情变化
         const moods = ['😊', '😔', '🤔', '😤', '😌', '😰', '😍', '😴'];
@@ -415,8 +913,30 @@
             const container = document.querySelector('.consciousness-container');
             const bubble = document.createElement('div');
             bubble.className = 'thought-bubble';
-            bubble.style.top = Math.random() * 400 + 100 + 'px';
-            bubble.style.left = Math.random() * 60 + 20 + '%';
+            
+            // 定义固定气泡的位置区域，避免重叠
+            const fixedBubbles = [
+                { top: 50, left: 50, width: 300, height: 100 }, // 主思维
+                { top: 150, left: 10, width: 300, height: 100 }, // 决策思维
+                { top: 220, left: 60, width: 300, height: 100 }, // 选项思维
+                { top: 280, left: 30, width: 300, height: 100 }, // AI思维
+                { top: 350, left: 70, width: 300, height: 100 }  // 记忆思维
+            ];
+            
+            let attempts = 0;
+            let position;
+            
+            // 尝试找到一个不重叠的位置
+            do {
+                position = {
+                    top: Math.random() * 300 + 100,
+                    left: Math.random() * 60 + 20
+                };
+                attempts++;
+            } while (attempts < 20 && isOverlapping(position, fixedBubbles));
+            
+            bubble.style.top = position.top + 'px';
+            bubble.style.left = position.left + '%';
             bubble.style.background = `linear-gradient(135deg, 
                 hsl(${Math.random() * 360}, 70%, 80%), 
                 hsl(${Math.random() * 360}, 70%, 60%))`;
@@ -433,6 +953,23 @@
                 bubble.style.transform = 'scale(0.8)';
                 setTimeout(() => bubble.remove(), 300);
             }, 3000);
+        }
+        
+        // 检查是否与固定气泡重叠
+        function isOverlapping(newPos, fixedBubbles) {
+            const newBubble = {
+                top: newPos.top,
+                left: newPos.left,
+                width: 300,
+                height: 100
+            };
+            
+            return fixedBubbles.some(fixed => {
+                return !(newBubble.top + newBubble.height < fixed.top ||
+                        newBubble.top > fixed.top + fixed.height ||
+                        newBubble.left + newBubble.width < fixed.left ||
+                        newBubble.left > fixed.left + fixed.width);
+            });
         }
         
         // 开始新决策
@@ -558,19 +1095,6 @@
             alert('记忆功能开发中...');
         }
         
-        // 页面加载时的动画
-        window.addEventListener('load', () => {
-            const bubbles = document.querySelectorAll('.thought-bubble');
-            bubbles.forEach((bubble, index) => {
-                bubble.style.opacity = '0';
-                bubble.style.transform = 'scale(0.5)';
-                setTimeout(() => {
-                    bubble.style.transition = 'all 0.5s ease';
-                    bubble.style.opacity = '1';
-                    bubble.style.transform = 'scale(1)';
-                }, index * 200);
-            });
-        });
         
         // 定期创建随机思维泡泡
         setInterval(() => {
@@ -587,6 +1111,14 @@
             const randomThought = randomThoughts[Math.floor(Math.random() * randomThoughts.length)];
             createThoughtBubble(randomThought);
         }, 10000);
+        
+        // 登出功能
+        function logout() {
+            if (confirm('确定要登出吗？')) {
+                clearAuth();
+                location.reload();
+            }
+        }
     </script>
 </body>
 </html>
