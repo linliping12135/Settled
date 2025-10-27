@@ -717,7 +717,13 @@
                     alert('登录失败：' + data.message);
                 }
             } catch (error) {
-                alert('登录失败：' + error.message);
+                let errorMessage = '登录失败：';
+                if (error.message.includes('fetch')) {
+                    errorMessage += '无法连接到服务器，请检查后端服务是否启动';
+                } else {
+                    errorMessage += error.message;
+                }
+                alert(errorMessage);
                 console.error('登录错误：', error);
             }
         }
@@ -762,7 +768,13 @@
                     alert('注册失败：' + data.message);
                 }
             } catch (error) {
-                alert('注册失败：' + error.message);
+                let errorMessage = '注册失败：';
+                if (error.message.includes('fetch')) {
+                    errorMessage += '无法连接到服务器，请检查后端服务是否启动';
+                } else {
+                    errorMessage += error.message;
+                }
+                alert(errorMessage);
                 console.error('注册错误：', error);
             }
         }
@@ -806,7 +818,13 @@
                     alert('请求失败：' + data.message);
                 }
             } catch (error) {
-                alert('请求失败：请确保后端服务已启动');
+                let errorMessage = '请求失败：';
+                if (error.message.includes('fetch')) {
+                    errorMessage += '无法连接到服务器，请检查后端服务是否启动';
+                } else {
+                    errorMessage += error.message;
+                }
+                alert(errorMessage);
                 console.error('忘记密码错误：', error);
             }
         }
@@ -851,7 +869,13 @@
                     alert('重置失败：' + data.message);
                 }
             } catch (error) {
-                alert('重置失败：请确保后端服务已启动');
+                let errorMessage = '重置失败：';
+                if (error.message.includes('fetch')) {
+                    errorMessage += '无法连接到服务器，请检查后端服务是否启动';
+                } else {
+                    errorMessage += error.message;
+                }
+                alert(errorMessage);
                 console.error('重置密码错误：', error);
             }
         }
@@ -914,7 +938,7 @@
             const bubble = document.createElement('div');
             bubble.className = 'thought-bubble';
             
-            // 定义固定气泡的位置区域，避免重叠
+            // 定义固定气泡的位置区域（使用像素单位）
             const fixedBubbles = [
                 { top: 50, left: 50, width: 300, height: 100 }, // 主思维
                 { top: 150, left: 10, width: 300, height: 100 }, // 决策思维
@@ -923,17 +947,68 @@
                 { top: 350, left: 70, width: 300, height: 100 }  // 记忆思维
             ];
             
+            // 获取所有现有的动态气泡位置（统一使用像素单位）
+            const existingBubbles = Array.from(document.querySelectorAll('.thought-bubble')).map(bubble => {
+                const computedStyle = window.getComputedStyle(bubble);
+                const top = parseFloat(computedStyle.top) || 0;
+                const left = parseFloat(computedStyle.left) || 0;
+                return {
+                    top: top,
+                    left: left,
+                    width: 300,
+                    height: 100
+                };
+            });
+            
+            // 合并固定气泡和现有气泡
+            const allBubbles = [...fixedBubbles, ...existingBubbles];
+            
             let attempts = 0;
             let position;
+            let foundPosition = false;
             
             // 尝试找到一个不重叠的位置
-            do {
-                position = {
-                    top: Math.random() * 300 + 100,
-                    left: Math.random() * 60 + 20
-                };
+            while (attempts < 50 && !foundPosition) {
+                // 使用更智能的位置生成策略
+                if (attempts < 15) {
+                    // 前15次尝试：随机位置
+                    position = {
+                        top: Math.random() * 300 + 100,
+                        left: Math.random() * 60 + 20
+                    };
+                } else if (attempts < 30) {
+                    // 第16-30次：尝试边缘位置
+                    const edges = [
+                        { top: Math.random() * 200 + 100, left: 10 }, // 左边缘
+                        { top: Math.random() * 200 + 100, left: 70 }, // 右边缘
+                        { top: 100, left: Math.random() * 60 + 20 }, // 上边缘
+                        { top: 400, left: Math.random() * 60 + 20 }  // 下边缘
+                    ];
+                    position = edges[Math.floor(Math.random() * edges.length)];
+                } else {
+                    // 第31-50次：尝试网格位置
+                    const gridX = Math.floor(Math.random() * 5);
+                    const gridY = Math.floor(Math.random() * 5);
+                    position = {
+                        top: 100 + gridY * 70,
+                        left: 15 + gridX * 12
+                    };
+                }
+                
+                // 检查是否重叠
+                if (!isOverlapping(position, allBubbles)) {
+                    foundPosition = true;
+                }
                 attempts++;
-            } while (attempts < 20 && isOverlapping(position, fixedBubbles));
+            }
+            
+            // 如果找不到合适位置，使用默认位置
+            if (!foundPosition) {
+                position = {
+                    top: Math.random() * 200 + 200,
+                    left: Math.random() * 40 + 30
+                };
+            }
             
             bubble.style.top = position.top + 'px';
             bubble.style.left = position.left + '%';
@@ -947,16 +1022,16 @@
             
             container.appendChild(bubble);
             
-            // 3秒后淡出
+            // 10秒后淡出
             setTimeout(() => {
                 bubble.style.opacity = '0';
                 bubble.style.transform = 'scale(0.8)';
                 setTimeout(() => bubble.remove(), 300);
-            }, 3000);
+            }, 10000);
         }
         
-        // 检查是否与固定气泡重叠
-        function isOverlapping(newPos, fixedBubbles) {
+        // 检查是否与现有气泡重叠
+        function isOverlapping(newPos, existingBubbles) {
             const newBubble = {
                 top: newPos.top,
                 left: newPos.left,
@@ -964,11 +1039,26 @@
                 height: 100
             };
             
-            return fixedBubbles.some(fixed => {
-                return !(newBubble.top + newBubble.height < fixed.top ||
-                        newBubble.top > fixed.top + fixed.height ||
-                        newBubble.left + newBubble.width < fixed.left ||
-                        newBubble.left > fixed.left + fixed.width);
+            // 增加安全边距，避免气泡过于接近
+            const margin = 30;
+            
+            return existingBubbles.some(existing => {
+                // 检查是否重叠（包含安全边距）
+                const overlap = !(newBubble.top + newBubble.height + margin < existing.top ||
+                                newBubble.top - margin > existing.top + existing.height ||
+                                newBubble.left + newBubble.width + margin < existing.left ||
+                                newBubble.left - margin > existing.left + existing.width);
+                
+                // 调试信息
+                if (overlap) {
+                    console.log('气泡重叠检测:', {
+                        new: newBubble,
+                        existing: existing,
+                        margin: margin
+                    });
+                }
+                
+                return overlap;
             });
         }
         
